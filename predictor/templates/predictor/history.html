@@ -1,0 +1,49 @@
+{% extends "predictor/base.html" %}
+{% block content %}
+<div class="card">
+    <h2>Prediction History (Last 50)</h2>
+
+    {% if history %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Time</th>
+                <th>Airline</th>
+                <th>Route</th>
+                <th>Month</th>
+                <th>DOW</th>
+                <th>Sched Dep</th>
+                <th>Distance</th>
+                <th>Predicted</th>
+                <th>On-Time %</th>
+                <th>Delayed %</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for h in history %}
+            <tr>
+                <td>{{ h.created_at|date:"Y-m-d H:i" }}</td>
+                <td>{{ h.AIRLINE }}</td>
+                <td>{{ h.ORIGIN_AIRPORT }} → {{ h.DESTINATION_AIRPORT }}</td>
+                <td>{{ h.MONTH }}</td>
+                <td>{{ h.DAY_OF_WEEK }}</td>
+                <td>{{ h.SCHEDULED_DEPARTURE }}</td>
+                <td>{{ h.DISTANCE }}</td>
+                <td>
+                    {% if h.predicted_label == 1 %}
+                        <span class="badge delayed">DELAYED</span>
+                    {% else %}
+                        <span class="badge ontime">ON TIME</span>
+                    {% endif %}
+                </td>
+                <td>{{ h.prob_on_time|floatformat:2 }}</td>
+                <td>{{ h.prob_delayed|floatformat:2 }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p>No predictions yet. Try using the <a href="{% url 'predict' %}">Predict</a> page.</p>
+    {% endif %}
+</div>
+{% endblock %}
